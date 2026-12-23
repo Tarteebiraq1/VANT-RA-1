@@ -1,0 +1,40 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+import ResidencePlan from './ResidencePlan.astro';
+import { MODELS, ROOMS } from '../stage/models.js';
+import { rooms } from '../data/residence';
+const { ar, tr, to } = use(Astro.url);
+const { id, poster, alt, tall = false } = Astro.props; const m = (MODELS as any)[id]; const homes = id === 'grand' || id === 'signature';
+const text = Object.fromEntries(['All', 'm', 'Drag to turn', 'Drag to look around', 'Preparing the residence…', 'The residence could not load. Try again'].map((s) => [s, s === 'm' && ar ? 'م' : tr(s)]));
+const F: Record<string, number> = { grand: 62, horizon: 66, noir: 40 };
+---
+<div class={`stage ${tall ? 'tall' : ''}`} data-ground="dark" data-stage={id} data-models="/models/" data-text={JSON.stringify(text)}>
+  <div class="scene"><Img name={poster} alt={alt} class="poster" /><canvas tabindex="0" role="application" aria-label={tr('Interactive 3D model. Drag or use the arrow keys to turn, plus and minus to zoom.')}></canvas>
+    <div class="gate"><button class="cta solid" data-start>{tr('START THE 3D MODEL')}</button><p class="ui load" hidden><span data-pct class="num">0%</span> {tr('of the model loaded')}</p><p class="ui fail" hidden role="alert"><span>{tr('The 3D model could not start here. Your browser may have graphics acceleration turned off.')}</span> <button class="link" data-start>{tr('Try again')}</button></p></div>
+    <p class="hint ui" hidden>{tr('Drag to turn')}</p>
+    <div class="zoom" hidden><button aria-label={tr('Zoom in')} data-zoom="0.8"><svg viewBox="0 0 20 20" width="20"><path d="M10 3v14M3 10h14" /></svg></button><button aria-label={tr('Zoom out')} data-zoom="1.25"><svg viewBox="0 0 20 20" width="20"><path d="M3 10h14" /></svg></button></div>
+    {homes && <aside class="plan" hidden aria-label={tr('Floor plan')}><ResidencePlan live /></aside>}
+  </div>
+  <div class="panel" inert>
+    <div class="g where">
+      <div class="seg out" role="group" aria-label={tr('Viewpoint')}>{m.views.map((v: any, i: number) => <button data-view={i} aria-pressed={String(i === 0)}>{tr(v.name)}</button>)}</div>
+      {homes && <div class="seg in" role="group" aria-label={tr('Room')} hidden>{Object.entries(ROOMS).map(([k, r]: any) => <button data-room={k} aria-pressed="false">{tr(r.name)}</button>)}</div>}
+      <div class="acts">{homes && <button class="link" data-enter>{tr(id === 'grand' ? 'Enter the residence' : 'Step inside')}</button>}{homes && <button class="link" data-exit hidden>{tr('Back outside')}</button>}{homes && <button class="link" data-plan aria-expanded="false">{tr('Floor plan')}</button>}</div>
+    </div>
+    {F[id] && <div class="g floor out"><label><span>{tr('Floor')}</span><output class="num" data-floor-out>{id === 'grand' ? '41' : tr('All')}</output><input type="range" min="0" max={F[id]} value={id === 'grand' ? 41 : 0} data-floor aria-label={tr('Floor')} /></label>{id === 'grand' && <div class="seg" role="group" aria-label={tr('Residence on this floor')}><span class="lab">{tr('Residence')}</span>{['A', 'B', 'C', 'D'].map((n, i) => <button data-unit={i} aria-pressed={String(i === 0)} aria-label={`${tr('Residence')} ${n}`}>{n}</button>)}</div>}</div>}
+    <div class="g sky"><label><span>{tr('Time')}</span><output class="num" data-hour-out>20:12</output><input type="range" min="5" max="24" step="0.05" value={m.hour} data-hour aria-label={tr('Time of day')} /></label><div class="seg" role="group" aria-label={tr('Weather')}>{[['clear', 'Clear'], ['cloud', 'Cloud'], ['rain', 'Rain']].map(([k, n]) => <button data-weather={k} aria-pressed={String(k === (m.weather || 'clear'))}>{tr(n)}</button>)}</div></div>
+  </div>
+</div>
+<script>import '../scripts/stage-ui.js';</script>
+<style>
+  .stage { background: var(--charcoal); color: var(--limestone); position: relative; } .scene { position: relative; height: min(92svh, 62vw); min-height: 30rem; overflow: hidden; } .tall .scene { height: calc(100svh - 9.6rem); min-height: 34rem; }
+  .scene :global(.poster), canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .scene :global(.poster) { transition: opacity 1.2s var(--inout); filter: brightness(0.7); } canvas { opacity: 0; transition: opacity 1.2s var(--inout); cursor: grab; outline-offset: -4px; } canvas:active { cursor: grabbing; } .stage:global(.live) canvas { opacity: 1; } .stage:global(.live) :global(.poster) { opacity: 0; pointer-events: none; }
+  .gate { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; padding: var(--gut); } .stage:global(.live) .gate { display: none; } .fail { max-width: 44ch; background: var(--charcoal); padding: 1.2rem 1.5rem; } .load { background: var(--charcoal); padding: 0.8rem 1.2rem; }
+  .hint { position: absolute; left: 50%; bottom: 1.6rem; translate: -50% 0; pointer-events: none; transition: opacity 0.8s; background: color-mix(in srgb, var(--charcoal) 80%, transparent); padding: 0.55rem 1rem; } .zoom { position: absolute; inset-inline-end: var(--gut); bottom: 1.4rem; display: grid; } .zoom[hidden] { display: none; } .zoom button { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: color-mix(in srgb, var(--charcoal) 80%, transparent); } .zoom button + button { border-top: 1px solid var(--line); } .zoom path { stroke: currentColor; stroke-width: 1.2; }
+  .plan { position: absolute; inset-inline-end: var(--gut); top: 5.5rem; width: min(27rem, 38vw); background: color-mix(in srgb, var(--charcoal) 93%, transparent); padding: 1.3rem 1.1rem 0.6rem; } .plan :global(.fl [data-room]) { cursor: pointer; }
+  .panel { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: clamp(1.5rem, 4vw, 4.5rem); padding: 1.1rem var(--gut) 1.5rem; min-height: 9.6rem; transition: opacity 0.6s; } .panel[inert] { opacity: 0.4; } .panel [hidden] { display: none !important; } .panel:not(:has(.floor)) { grid-template-columns: 1.6fr 1fr; } .g { align-self: start; } .acts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; margin-top: 0.9rem; } .acts button { min-height: 2rem; }
+  .lab { font: 400 0.94rem var(--sans); color: var(--soft); line-height: 2.75rem; } .where .seg { column-gap: 1.1rem; }
+  label { display: grid; grid-template-columns: 1fr auto; } label span { color: var(--soft); } label input { grid-column: 1 / -1; } .seg button { font-size: 0.94rem; }
+  @media (max-width: 900px) { .scene, .tall .scene { height: 68svh; min-height: 26rem; } .panel, .panel:not(:has(.floor)) { grid-template-columns: 1fr; gap: 1.1rem; padding-bottom: 2.2rem; } .plan { top: auto; bottom: 0; inset-inline: 0; width: auto; padding: 0.9rem var(--gut) 0.3rem; } .plan :global(.rp) { max-height: 27svh; } .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline-end: calc(-1 * var(--gut)); padding-inline-end: var(--gut); } .seg::-webkit-scrollbar { display: none; } .zoom { bottom: auto; top: 1rem; } }
+</style>

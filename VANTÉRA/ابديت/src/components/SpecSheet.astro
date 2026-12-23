@@ -1,0 +1,37 @@
+---
+// The same page, printed: one A4 sheet with the facts, the plan and the hours of sun. Hidden on screen.
+import { use } from '../i18n';
+import Img from './Img.astro'; import FloorPlan from './FloorPlan.astro'; import Wordmark from './Wordmark.astro';
+import { MODELS } from '../stage/models.js'; import { sunHours } from '../stage/study.js';
+import { site } from '../data/site';
+const { ar, tr } = use(Astro.url); const { p } = Astro.props, m = (MODELS as any)[p.stage.id], S = ['winter', 'equinox', 'summer'];
+const live = !Astro.site?.hostname.endsWith('.example'), who = [site.email, site.phone, live && Astro.site?.hostname].filter(Boolean);
+---
+<section class="sheet" data-ground="white" aria-hidden="true">
+  <header><Wordmark title="" /><p>{tr('Conceptual study. Not built, not commissioned.')}</p></header>
+  <div class="ttl"><p class="nm" lang="en" dir="ltr">{p.name}</p><p>{tr(p.kind)}</p></div>
+  <div class="ph"><Img name={p.hero.img} alt="" sizes="180mm" pos={p.hero.pos} /></div>
+  <p class="ld">{tr(p.lead)}</p>
+  <div class="cols">
+    <table><caption>{tr('The project')}</caption><tbody>{p.facts.map(([k, v]: string[]) => <tr><th scope="row">{tr(k)}</th><td>{tr(v)}</td></tr>)}</tbody></table>
+    <table><caption>{tr(p.residence.title)}</caption><tbody>{p.residence.rows.map(([k, v]: string[]) => <tr><th scope="row">{tr(k)}</th><td>{tr(v)}</td></tr>)}</tbody></table>
+  </div>
+  <div class="cols low">
+    <div class="pl"><FloorPlan id={p.plan.id} /><p>{tr(p.plan.title)}</p></div>
+    <table class="sn"><caption>{tr('Direct sun each day')}</caption><thead><tr><td></td>{['Winter', 'Equinox', 'Summer'].map((s) => <th scope="col">{tr(s)}</th>)}</tr></thead><tbody>{m.faces.map(([n, f]: string[]) => <tr><th scope="row">{tr(n)}</th>{S.map((s) => <td>{sunHours([...f], s).toFixed(1)}</td>)}</tr>)}</tbody><tfoot><tr><td colspan="4">{tr('Hours. Solar time at 33.3° north, the latitude of Baghdad. Neighbouring buildings are not counted.')}</td></tr></tfoot></table>
+  </div>
+  <footer class="ft"><span>{tr('Dimensions in metres, taken from the model.')}</span><span>{who.length ? who.map((w) => <bdi>{w}</bdi>) : <bdi>VANTÉRA</bdi>}</span></footer>
+</section>
+<style is:global>
+  .sheet { display: none; }
+  @media print {
+    @page { size: A4; margin: 13mm 14mm 11mm; }
+    html, body { color-scheme: light; background: #fff !important; color: #171918; font-size: 9.6pt; } .nav, body > footer, .cursor, .skip, .dossier > :not(.sheet), astro-dev-toolbar { display: none !important; }
+    .sheet { display: block; font: 400 9.6pt / 1.42 var(--sans); -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; } .sheet p { max-width: none; }
+    .sheet header { display: flex; justify-content: space-between; align-items: center; border-bottom: 0.3mm solid #171918; padding-bottom: 3mm; } .sheet header svg { width: 34mm; height: auto; }
+    .sheet .ttl { display: flex; justify-content: space-between; align-items: baseline; margin: 5mm 0 4mm; } .sheet .nm { font-size: 27pt; font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; }
+    .sheet .ph { height: 74mm; overflow: hidden; } .sheet .ph img { width: 100%; height: 100%; object-fit: cover; } .sheet .ld { font-size: 12pt; line-height: 1.4; margin: 4.5mm 0 5mm; }
+    .sheet .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; } .sheet .low { margin-top: 6mm; align-items: start; } .sheet table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .sheet caption { text-align: start; font-weight: 500; padding-bottom: 1.4mm; } .sheet :is(th, td) { text-align: start; font-weight: 400; padding: 1.15mm 0; border-top: 0.2mm solid #cfccc4; vertical-align: top; } .sheet tr > :last-child:not(th) { text-align: end; } .sheet th[scope='row'] { color: #565a56; } .sheet .sn :is(td, th[scope='col']) { text-align: end; } .sheet .sn tfoot tr > td:last-child { text-align: start; color: #565a56; font-size: 8.2pt; padding-top: 2mm; }
+    .sheet .pl svg { width: 100%; height: 58mm; } .sheet .pl p { color: #565a56; margin-top: 1.5mm; } .sheet .ft { display: flex; justify-content: space-between; gap: 6mm; margin-top: 5mm; padding-top: 2.4mm; border-top: 0.3mm solid #171918; color: #565a56; font-size: 8.4pt; } .sheet .ft bdi + bdi { margin-inline-start: 5mm; }
+  }
+</style>

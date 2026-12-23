@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro'; import Img from '../components/Img.astro';
+---
+<Base title="Page not found | VANTÉRA" description="This page does not exist."><section class="x" data-ground="dark"><Img name="h_aerial" alt="" eager /><div class="wrap"><h1>This floor does not exist</h1><p>The address may have changed. The projects are all still standing.</p><a class="cta solid" href="/index.html">BACK TO THE START</a>
+  <div lang="ar-IQ" dir="rtl" class="ar"><p><b>هالطابق ما موجود.</b> يمكن الرابط تغيّر، بس المشاريع كلها بعدها واقفة. <a href="/iq/index.html">ارجع للبداية</a></p></div></div></section></Base>
+<style>.x { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; } .x > :global(img) { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0.4; } .wrap { position: relative; display: grid; gap: 1.8rem; justify-items: start; } h1 { max-width: 12ch; } .ar { font-family: 'Jost Variable', 'Tajawal', sans-serif; line-height: 1.8; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); } .ar b { font-weight: 400; }</style>

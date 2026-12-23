@@ -1,0 +1,55 @@
+---
+import { use, langs } from '../../../i18n';
+import Base from '../../../layouts/Base.astro';
+import Img from '../../../components/Img.astro'; import Moments from '../../../components/Moments.astro'; import Compare from '../../../components/Compare.astro'; import StageView from '../../../components/StageView.astro'; import FloorPlan from '../../../components/FloorPlan.astro'; import SpecSheet from '../../../components/SpecSheet.astro';
+import { projects, next } from '../../../data/projects';
+const { ar, tr, to } = use(Astro.url);
+export const getStaticPaths = () => langs().flatMap(({ params }) => projects.map((p) => ({ params: { ...params, slug: p.slug }, props: { p } })));
+const { p } = Astro.props; const n = next(p.slug), paper = p.ground, tall = (i: string) => /detail|plaza|front|base|up|sofa|stone/.test(i);
+---
+<Base title={ar ? `${p.name}، ${tr(p.kind)}، دراسة تصورية | VANTÉRA` : `${p.name}, ${p.kind.toLowerCase()} concept | VANTÉRA`} description={tr(p.lead)} image={p.slug} project={p} ground={paper}>
+  <article class={`dossier ${p.stage.id}`}>
+    <header class="hero" data-ground="dark"><Img name={p.hero.img} alt={tr(p.hero.alt)} eager pos={p.hero.pos} /><div class="shade"></div><div class="wrap"><p class="ui kind"><span class="num">{p.no}</span> {tr(p.kind)}</p><h1 data-lines lang="en">{p.name}</h1></div></header>
+
+    <section class="sec" data-ground={paper}><div class="grid idea"><p class="lead">{tr(p.lead)}</p><div class="con"><h2 class="h3">{tr('Architectural concept')}</h2>{p.concept.map((t) => <p>{tr(t)}</p>)}</div>
+      <dl>{p.facts.map(([k, v]) => <div><dt>{tr(k)}</dt><dd class="num">{tr(v)}</dd></div>)}</dl><p class="prt"><button class="link" data-print>{tr('Print the project sheet')}</button></p></div></section>
+    <SpecSheet p={p} />
+
+    <figure class="aer" data-ground={paper}><div class="frame drift"><Img name={p.aerial.img} alt={tr(p.aerial.alt)} /></div><figcaption class="wrap">{tr(p.aerial.cap!)}</figcaption></figure>
+
+    <section class="sec" data-ground={paper}><div class="grid ext">{p.exterior.map((s, i) => <figure class:list={[{ tall: tall(s.img) }, `x${i}`]}><div class="frame drift"><Img name={s.img} alt={tr(s.alt)} sizes="(max-width: 760px) 100vw, 56vw" /></div><figcaption>{tr(s.cap!)}</figcaption></figure>)}</div></section>
+
+    <section data-ground="dark" class="live"><div class="grid head"><h2 data-lines>{tr('Explore the model')}</h2><p class="soft">{tr(p.stage.intro)} {tr('This is a real-time 3D model, not a video.')}</p></div><StageView id={p.stage.id} poster={p.aerial.img === 's_top' ? 's_day' : p.hero.img} alt={tr(p.hero.alt)} /></section>
+
+    <section class="sec cond" data-ground="dark"><div class="grid head"><h2 data-lines>{ar ? `${tr(p.compare.la)} و${tr(p.compare.lb)}` : `${p.compare.la} and ${p.compare.lb.toLowerCase()}`}</h2><p class="soft">{tr('Two path-traced pictures from the same viewpoint. Drag the line to compare them.')}</p></div><Compare {...p.compare} /></section>
+    <section data-ground="dark" class="env"><div class="grid head"><h2 data-lines>{tr('Light and weather')}</h2><p class="soft">{tr(p.weatherNote)}</p></div><Moments shots={p.weather} alt={`${p.name}`} /></section>
+
+    {p.section && <section class="sec cut" data-ground="light"><div class="grid"><div class="tx"><h2 data-lines>{tr('Cutaway')}</h2><p>{tr(p.section.note)}</p></div><div class:list={['dr', { wide: /a_|v_|s_/.test(p.section.img) }]}><Img name={p.section.img} alt={tr(p.section.alt)} sizes="(max-width: 900px) 100vw, 60vw" /></div></div></section>}
+
+    <section class="sec plans" data-ground="white"><div class="grid"><div class="dr"><FloorPlan id={p.plan.id} /></div><div class="tx"><h2 data-lines>{tr(p.plan.title)}</h2><p>{tr(p.plan.note)}</p><h3>{tr(p.residence.title)}</h3><p class="soft">{tr(p.residence.note)}</p><dl>{p.residence.rows.map(([k, v]) => <div><dt>{tr(k)}</dt><dd class="num">{tr(v)}</dd></div>)}</dl></div></div></section>
+
+    <section class="sec rooms" data-ground={paper}><div class="grid head"><h2 data-lines>{tr('Interior')}</h2><p>{tr(p.interiorNote)}</p></div><div class="gal">{p.interior.map((s, i) => <figure class={`i${i}`}><div class="frame drift"><Img name={s.img} alt={tr(s.alt)} sizes="(max-width: 760px) 100vw, 70vw" /></div><figcaption>{tr(s.cap!)}</figcaption></figure>)}</div></section>
+
+    <a class="next" data-ground="dark" href={to(`/projects/${n.slug}.html`)} data-cursor={tr('Open project')}><Img name={n.card.img} alt="" pos={n.card.pos} /><div class="shade"></div><div class="wrap"><span class="ui">{tr('Next project')}</span><span class="nm" lang="en"><span class="num">{n.no}</span> {n.name}</span></div></a>
+  </article>
+</Base>
+<script>
+  // the sheet's picture is fetched when the visitor is near the button, so it is there when the print dialog opens
+  const b = document.querySelector<HTMLElement>('[data-print]')!, im = document.querySelector<HTMLImageElement>('.sheet img')!;
+  const ready = () => { im.loading = 'eager'; return im.decode().catch(() => {}); };
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); ready(); } }).observe(b); addEventListener('beforeprint', () => { im.loading = 'eager'; });
+  b.addEventListener('click', async () => { await ready(); print(); });
+</script>
+<style>
+  .hero { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; display: grid; align-items: end; } .hero > :global(img), .next > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .hero > :global(img) { animation: settle 2.8s var(--out); } @keyframes settle { from { transform: scale(1.07); } } .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(18 19 19 / 0.74), rgb(18 19 19 / 0.14) 40%, transparent 60%), linear-gradient(180deg, rgb(18 19 19 / 0.5), transparent 22%); } .hero .wrap { position: relative; padding-bottom: clamp(2.5rem, 6vh, 4.5rem); } .hero h1 { font-size: clamp(3rem, 1rem + 8vw, 8.5rem); max-width: 12ch; } .kind { margin-bottom: 1rem; } .kind .num { color: var(--champagne); margin-inline-end: 0.8rem; }
+  :global([dir='rtl']) .grand .hero > :global(img), :global([dir='rtl']) :is(.azure, .verde) .dr.wide :global(img) { scale: -1 1; } .lead:lang(ar) { line-height: 1.42; } .kind .num { line-height: 1; }      /* the subject steps aside for a title on the right; the sea still runs off the page */
+  .idea { row-gap: clamp(3rem, 6vw, 6rem); } .lead { grid-column: 1 / span 9; font: 300 var(--d2) / 1.14 var(--sans); letter-spacing: -0.02em; max-width: 27ch; } .con { grid-column: 6 / span 6; display: grid; gap: 1.3rem; } .h3 { font-size: var(--d3); } dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.8rem var(--gap); border-top: 1px solid var(--line); padding-top: 1.6rem; } dt { color: var(--soft); } dd { font: 400 1.2rem / 1.35 var(--sans); margin-top: 0.3rem; }
+  .prt { grid-column: 1 / -1; margin-top: calc(-1 * clamp(1rem, 3vw, 3rem)); }
+  .aer .frame { height: min(100svh, 56.25vw); } .aer figcaption { padding-bottom: 0; } .signature .aer { padding-inline: 12vw; background: var(--limestone); } .signature .aer .frame { height: auto; } .signature .aer :global(img) { background: none; animation: none; }
+  .ext { row-gap: clamp(3.5rem, 7vw, 8rem); } .ext figure { grid-column: 1 / span 8; } .ext .frame { aspect-ratio: 16 / 9.6; } .ext .tall { grid-column: 1 / span 5; } .ext .tall .frame { aspect-ratio: 4 / 5; } .ext .x0:not(.tall) { margin-inline-start: calc(-1 * var(--gut)); } .ext .x0:not(.tall) figcaption { padding-inline-start: var(--gut); } .ext .x0.tall { grid-column: 1 / span 6; } .ext .x1.tall { grid-column: 8 / -1; margin-top: 14vw; } .ext .x1:not(.tall) { grid-column: 6 / -1; margin-inline-end: calc(-1 * var(--gut)); } .ext .x2:not(.tall) { grid-column: 2 / span 10; } .ext .x2.tall { grid-column: 1 / span 5; } .ext .x3 { grid-column: 5 / -1; margin-inline-end: calc(-1 * var(--gut)); }
+  .head { padding-bottom: clamp(2.5rem, 5vw, 5rem); align-items: end; } .head h2 { grid-column: 1 / span 7; } .head p { grid-column: 8 / -1; } .live { padding-top: var(--sec); } .cond { padding-bottom: 0; } .env { padding-top: clamp(4rem, 8vw, 8rem); }
+  .cut .grid, .plans .grid { align-items: center; } .cut .tx { grid-column: 1 / span 4; } .cut .tx p { margin-top: 1.4rem; } .cut .dr { grid-column: 5 / -1; } .cut .dr :global(img) { background: none; max-height: 118vh; object-fit: contain; } .cut .dr.wide { grid-column: 4 / -1; margin-inline-end: calc(-1 * var(--gut)); } .plans .dr { grid-column: 1 / span 7; } .plans .tx { grid-column: 9 / -1; } .plans .tx h2 { font-size: var(--d3); } .plans .tx p { margin-top: 0.8rem; } .plans h3 { margin-top: 3rem; } .plans dl { display: block; margin-top: 1.6rem; padding: 0; } .plans dl div { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); } .plans dd { margin: 0; font-size: 1.02rem; text-align: end; }
+  .gal { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 6rem) var(--gap); } .gal .frame { aspect-ratio: 16 / 9; } .gal figure { grid-column: 1 / span 10; } .gal figcaption { padding-inline: var(--gut); } .gal .i1 { grid-column: 6 / -1; } .gal .i2 { grid-column: 1 / span 7; } .gal .i3 { grid-column: 5 / -1; }
+  .next { position: relative; display: grid; align-items: end; height: 82svh; overflow: hidden; text-decoration: none; } .next > :global(img) { transition: transform 2.4s var(--out); } @media (hover: hover) { .next:hover > :global(img) { transform: scale(1.03); } } .next .wrap { position: relative; padding-bottom: clamp(2.5rem, 6vh, 4.5rem); } .nm { display: block; font: 300 clamp(2.4rem, 1rem + 6vw, 6.5rem) / 1.05 var(--sans); letter-spacing: -0.028em; margin-top: 0.5rem; } .nm .num { color: var(--champagne); font-size: 0.4em; vertical-align: 0.9em; margin-inline-end: 0.3em; letter-spacing: 0; }
+  @media (max-width: 760px) { .lead, .con, .head h2, .head p, .ext figure, .ext .tall, .cut .tx, .cut .dr, .cut .dr.wide, .plans .dr, .plans .tx, .gal figure { grid-column: 1 / -1 !important; margin-inline: 0; } .ext .x1.tall { margin-top: 0; } .ext figure:not(.tall) { margin-inline: calc(-1 * var(--gut)) !important; } .ext figure:not(.tall) figcaption { padding-inline: var(--gut); } .ext .frame, .gal .frame { aspect-ratio: 4 / 3; } .aer .frame { height: 70svh; } .signature .aer { padding-inline: 0; } .head p { margin-top: 1.2rem; } .cut .dr { margin-top: 2rem; } .cut .dr.wide { margin-inline-end: calc(-1 * var(--gut)); } .plans .tx { margin-top: 3rem; } .con { gap: 1.1rem; } dl { grid-template-columns: 1fr 1fr; } }
+</style>

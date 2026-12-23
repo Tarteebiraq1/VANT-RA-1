@@ -1,0 +1,38 @@
+---
+import { use } from '../i18n';
+// Drawings generated from the outlines the 3D models are built from.
+import plans from '../data/plans.json';
+import ResidencePlan from './ResidencePlan.astro';
+const { ar, tr, to } = use(Astro.url);
+const { id } = Astro.props; const P = plans as any;
+const path = (a: number[][]) => 'M' + a.map(([x, y]) => `${x} ${-y}`).join('L') + 'Z', open = (a: number[][]) => 'M' + a.map(([x, y]) => `${x} ${-y}`).join('L');
+const box = (a: number[][], m: number) => { const x = a.map((p) => p[0]), y = a.map((p) => -p[1]); const x0 = Math.min(...x) - m, y0 = Math.min(...y) - m; return `${x0} ${y0} ${Math.max(...x) + m - x0} ${Math.max(...y) + m - y0}`; };
+const at = (a: number[][], ang: number) => a.reduce((b, p) => { const d = Math.abs(((Math.atan2(p[1], p[0]) - ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI); return d < b[0] ? [d, p] : b; }, [9, a[0]] as any)[1];
+const lifts = (x: number, y: number, w: number, h: number) => { const n = 4, r = []; for (let i = 0; i < n; i++) r.push([x + 0.8 + i * ((w - 1.6) / n), y + 0.8, (w - 1.6) / n, h * 0.36]); return r; };
+---
+{id === 'signature' && <ResidencePlan dims />}
+{id === 'grand' && (
+  <svg class="fp" viewBox="-23 -23 46 46" role="img" aria-label={tr('Typical floor: four residences in a pinwheel around the core')}>
+    {[0, 1, 2, 3].map((k) => <g transform={`rotate(${-90 * k})`}><a class="un" tabindex="-1"><path class="a" d="M-18 15V6H6V18H-15V15Z" /><path class="b" d="M-15 15H-18V18H-15Z" /></a>
+      {[-15, -8.4, -1.6, 5].map((x) => <rect class="w" x={x - 0.35} y="18" width=".7" height="1" />)}{[-0.4, 5.6].map((d) => <rect class="w" x="-19" y={15 - d - 1} width="1" height=".7" />)}<path class="g" d="M-15 18H5.2M-18 15V6M-15 15V18M-18 15H-15" /><path class="t" d="M-18 6H6V18" /><path class="h" d="M-4 18V11.4M2 18V11.4M-4 11.4H6M-18 10.2H-12.8M-11.6 10.2V6M-5 8.8V6M-2.5 9.8V6" /></g>)}
+    <rect class="c" x="-6" y="-6" width="12" height="12" />{lifts(-6, -6, 12, 12).map(([x, y, w, h]) => <path class="x" d={`M${x} ${y}h${w}v${h}h${-w}zl${w} ${h}m0 ${-h}l${-w} ${h}`} />)}<path class="x" d="M-5 1h4v4h-4zM1 1h4v4h-4zM-3 1v4M3 1v4" />
+    {[['A', -8, 12.6], ['B', 12.6, 8], ['C', 8, -12.6], ['D', -12.6, -8]].map(([n, x, y]) => <text x={x} y={y}>{n}</text>)}
+  </svg>)}
+{(id === 'azure' || id === 'horizon') && (() => { const p = P[id], o = p.outer, g = p.glass; const hz = id === 'horizon'; const divs = hz ? [0.25, 0.25 + (Math.PI * 2) / 3, 0.25 + (Math.PI * 4) / 3] : []; return (
+  <svg class="fp" viewBox={box(hz ? p.ghosts[0].concat(p.ghosts[2]) : o, 3)} role="img" aria-label={tr(hz ? 'Level 33 with three residences around the core and the outlines of other floors' : 'Terrace level with three residences behind one terrace')}>
+    {hz && p.ghosts.map((q: number[][]) => <path class="gh" d={path(q)} />)}<path class="b" d={path(o)} /><path class="o" d={path(o)} /><path class="a" d={path(g)} /><path class="g" d={path(g)} />
+    {hz ? <>{divs.map((a) => { const e = at(g, a); return <path class="t" d={`M${Math.cos(a) * 7.2} ${-Math.sin(a) * 7.2}L${e[0]} ${-e[1]}`} />; })}<rect class="c" x="-5.5" y="-5.5" width="11" height="11" />{lifts(-5.5, -5.5, 11, 11).map(([x, y, w, h]) => <path class="x" d={`M${x} ${y}h${w}v${h}h${-w}zl${w} ${h}m0 ${-h}l${-w} ${h}`} />)}<path class="x" d="M-4.500 1h3.600v3.600h-3.600zM.9 1h3.600v3.600h-3.600z" />{divs.map((a, i) => <text x={Math.cos(a + Math.PI / 3) * 12.6} y={-Math.sin(a + Math.PI / 3) * 12.6}>{'ABC'[i]}</text>)}</>
+      : <><path class="t" d="M-7.500 -13.700V3.6M8.500 -13.700V3.6M-18 -7.500H18" />{[-12.5, 0.5, 13].map((x) => <g><rect class="c" x={x - 1.6} y="-12.8" width="3.2" height="4.2" /><path class="x" d={`M${x - 1.6} -12.800l3.200 4.200m0 -4.200l-3.200 4.200`} /></g>)}<rect class="po" x="-12.300" y="1.900" width="8.500" height="2.700" />{[[-13, 'A'], [0.5, 'B'], [14, 'C']].map(([x, n]) => <text x={x} y="-3.4">{n}</text>)}</>}
+  </svg>); })()}
+{id === 'noir' && (
+  <svg class="fp" viewBox={box(P.noir.outer, 3.4)} role="img" aria-label={tr('Level 22 with ground and roof outlines')}><path class="gh" d={path(P.noir.base)} /><path class="gh" d={path(P.noir.top)} /><path class="a" d={path(P.noir.outer)} /><path class="t" d={path(P.noir.outer)} /><path class="bl" d={path(P.noir.outer)} pathLength="156" />
+    <path class="t" d="M0 -11.300V-4.500M0 4.500V11.300" /><rect class="c" x="-5.5" y="-4.5" width="11" height="9" />{lifts(-5.5, -4.5, 11, 9).map(([x, y, w, h]) => <path class="x" d={`M${x} ${y}h${w}v${h}h${-w}zl${w} ${h}m0 ${-h}l${-w} ${h}`} />)}<path class="h" d="M-15.200 -3H-9M-9 -10.600V-6M-9 3V10.800M-15 4.500H-9M15.200 -3H9M9 -10.800V-6M9 3V10.600M15 4.500H9" /><text x="-10.6" y=".6">A</text><text x="10.6" y=".6">B</text></svg>)}
+{id === 'verde' && (() => { const v = P.verde; return (
+  <svg class="fp mp" viewBox="-236 -196 472 392" role="img" aria-label={tr('Masterplan with lake, villas, apartment houses, club and paths')}><path class="lane" d={path(v.lane)} /><path class="pa" d={path(v.ring)} />{v.paths.map((q: number[][]) => <path class="pa" d={open(q)} />)}{v.trees.map(([x, y, r]: number[]) => <circle class="tr" cx={x} cy={-y} r={r} />)}<path class="lk" d={path(v.lake)} />
+    {v.villas.map(([x, y, a]: number[], i: number) => <g transform={`translate(${x} ${-y}) rotate(${-a})`}><rect class="b" x="-17" y="-16" width="32" height="25" /><rect class="po" x="-6" y="-15.2" width="13" height="3.6" /><rect class="s" x="-14.5" y="-9.5" width="25" height="17.7" /><title>{tr('Villa')} {i + 1}</title></g>)}{v.bars.map(([x, y, a, w]: number[]) => <g transform={`translate(${x} ${-y}) rotate(${-a})`}><rect class="s" x={-w / 2} y="-8.5" width={w} height="17" rx="2" /></g>)}
+    <g transform={`translate(${v.club[0]} ${-v.club[1]}) rotate(${-v.club[2]})`}><rect class="b" x="-26" y="-16" width="56" height="32" /><rect class="s" x="-24" y="-15" width="30" height="11" /><rect class="po" x="-20" y="0" width="25" height="9" /><rect class="po" x="9" y="1" width="7" height="7" /></g>{v.courts.map(([x, y]: number[]) => <g transform={`translate(${x} ${-y}) rotate(-28.6)`}><rect class="o" x="-9.5" y="-18" width="19" height="36" /><rect class="o" x="-5.5" y="-11.9" width="11" height="23.8" /></g>)}
+    <text x="0" y="4">{tr('Lake')}</text><text x="10" y="-104">{tr('Apartments')}</text><text x="-24" y="168">{tr('Villas')}</text><text x="150" y="62">{tr('Club')}</text></svg>); })()}
+<style>
+  .fp { width: 100%; height: auto; overflow: visible; } path, rect, circle, line { fill: none; stroke: none; } .a { fill: color-mix(in srgb, var(--champagne) 34%, transparent); transition: fill 0.4s; } .un:hover .a { fill: color-mix(in srgb, var(--champagne) 85%, transparent); } .b { fill: color-mix(in srgb, var(--ink) 6%, transparent); } .w, .c { fill: var(--ink); } .t { stroke: var(--ink); stroke-width: 0.34; } .g { stroke: var(--ink); stroke-width: 0.12; } .o { stroke: var(--ink); stroke-width: 0.1; } .h { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 0.14; } .x { stroke: var(--bg); stroke-width: 0.08; } .gh { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 0.07; stroke-dasharray: 0.5 0.35; } .bl { stroke: var(--ink); stroke-width: 0.7; stroke-dasharray: 0.16 0.84; } .po { fill: #6fa9ab; } text { font: 300 2px var(--sans); fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+  text:is(.mp *) { font-size: 9px; } .lane { stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 6; } .pa { stroke: color-mix(in srgb, var(--champagne) 75%, var(--ink)); stroke-width: 1.6; } .lk { fill: #9fbcbb; } .s { fill: var(--ink); } .tr { fill: color-mix(in srgb, #5c6a3a 34%, transparent); } .mp .o { stroke-width: 0.8; }
+</style>

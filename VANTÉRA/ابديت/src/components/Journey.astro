@@ -1,0 +1,32 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+const { ar, tr, to } = use(Astro.url);
+const steps = [ // image, name, line, focal point the camera falls towards
+  ['g_aerial', 'City', 'Four hundred metres up. The site is one dark square among thousands of lights.', '49% 36%'], ['g_podium', 'Compound', 'Lawns, water and a canopy: how people arrive.', '50% 40%'], ['g_hero', 'Tower', 'Sixty-two storeys, 199 front doors.', '66% 42%'],
+  ['g_detail', 'Floor', 'Level 41. Four residences, four corners.', '40% 44%'], ['g_doll', 'Apartment', 'Residence A with its ceiling lifted off.', '42% 55%'], ['g_living', 'Interior', 'You are standing beside the sofa, looking back at the city you came from.', '50% 50%'],
+];
+---
+<section id="journey" class="fall" data-ground="dark" aria-label={tr('From skyline to living space')}>
+  <div class="stick">
+    <div class="deep">{steps.map(([img, , , o], i) => <Img name={img} alt={`${tr(steps[i][1])}: ${tr(steps[i][2])}`} style={`transform-origin:${o};object-position:${o};${i ? 'opacity:0' : ''}`} />)}</div><div class="veil"></div>
+    <div class="txt wrap"><h2 data-lines>{tr('From Skyline to Living Space')}</h2><div class="say">{steps.map(([, n, l], i) => <p class:list={{ on: !i }}><b>{tr(n)}</b><br />{tr(l)}</p>)}</div></div>
+    <ol class="rail ui">{steps.map(([, n], i) => <li><button data-n={i} class:list={{ on: !i }}>{tr(n)}</button></li>)}</ol>
+  </div>
+</section>
+<script>
+  import { scrub, smooth, scrollTo, calm } from '../scripts/motion.js';
+  const s = document.querySelector<HTMLElement>('.fall')!, im = [...s.querySelectorAll<HTMLElement>('.deep img')], ps = [...s.querySelectorAll('.say p')], bs = [...s.querySelectorAll<HTMLButtonElement>('.rail button')], N = im.length;
+  scrub(s, (p: number) => {
+    const x = p * (N - 1) * 1.04, n = Math.min(N - 1, Math.round(Math.min(x, N - 1)));
+    im.forEach((e, i) => { const d = x - i, into = smooth(Math.min(1, Math.max(0, d + 0.62) / 0.38)), z = calm ? 1 : d < 0 ? 1 + (1 - Math.min(1, -d)) * 0.02 : 1.02 + Math.min(1.05, d) ** 2.2 * 0.95; e.style.opacity = String(i === 0 ? 1 : into); e.style.visibility = d > 1.05 || d < -0.7 ? 'hidden' : 'visible'; e.style.transform = `scale(${z.toFixed(4)})`; });
+    ps.forEach((e, i) => e.classList.toggle('on', i === n)); bs.forEach((e, i) => { e.classList.toggle('on', i === n); e.classList.toggle('done', i < n); });
+  });
+  bs.forEach((b, i) => b.addEventListener('click', () => scrollTo(s.offsetTop + ((s.offsetHeight - innerHeight) * i) / ((N - 1) * 1.04))));
+</script>
+<style>
+  .fall { height: 720vh; } .stick { position: sticky; top: 0; height: 100svh; overflow: hidden; } .deep, .deep :global(img), .veil { position: absolute; inset: 0; width: 100%; height: 100%; } .deep :global(img) { object-fit: cover; will-change: transform, opacity; } .veil { background: linear-gradient(var(--to-end), rgb(18 19 19 / 0.66), transparent 56%), linear-gradient(0deg, rgb(18 19 19 / 0.7), transparent 34%), linear-gradient(180deg, rgb(18 19 19 / 0.55), transparent 28%); }
+  .txt { position: absolute; inset: clamp(6rem, 13vh, 9rem) 0 auto; } h2 { max-width: 11ch; } .say { position: absolute; inset-inline-start: var(--gut); top: calc(100svh - clamp(6rem, 13vh, 9rem) - 13.5rem); } .say p { position: absolute; width: min(25rem, calc(100vw - 2 * var(--gut))); opacity: 0; transition: opacity 0.6s; } .say p.on { opacity: 1; } .say b { font: 300 var(--d3) / 1.5 var(--sans); }
+  .rail { position: absolute; inset: auto var(--gut) 1.6rem; display: grid; grid-template-columns: repeat(6, 1fr); } .rail button { width: 100%; text-align: start; min-height: 3rem; border-top: 1px solid color-mix(in srgb, var(--limestone) 34%, transparent); color: var(--limestone); opacity: 0.72; position: relative; transition: opacity 0.4s; } .rail button::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--limestone); transform: scaleX(0); transform-origin: var(--start); transition: transform 0.8s var(--out); } .rail .on, .rail .done { opacity: 1; } .rail .on::before, .rail .done::before { transform: none; }
+  @media (max-width: 760px) { .fall { height: 560vh; } .rail button { font-size: 0; min-height: 2.75rem; } .rail .on { font-size: 0.88rem; white-space: nowrap; } .say { top: calc(100svh - 7rem - 13rem); } }
+</style>

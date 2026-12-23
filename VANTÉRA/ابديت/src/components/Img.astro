@@ -1,0 +1,8 @@
+---
+import images from '../data/images.json';
+const { name, alt = '', sizes = '100vw', eager = false, class: cls, pos, ...rest } = Astro.props;
+const m = (images as Record<string, { w: number; h: number; s: number[] }>)[name];
+if (!m) throw new Error(`Unknown image "${name}"`);
+const url = (w: number) => `/img/${name}-${w}.webp`, mid = m.s[Math.min(1, m.s.length - 1)];
+---
+<img src={url(mid)} srcset={m.s.map((w) => `${url(w)} ${w}w`).join(', ')} {sizes} width={m.w} height={m.h} {alt} class={cls} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" style={pos ? `object-position:${pos}` : undefined} {...rest} />

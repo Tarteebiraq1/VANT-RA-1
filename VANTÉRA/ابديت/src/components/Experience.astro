@@ -1,0 +1,63 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+const { ar, tr, to } = use(Astro.url);
+const steps = [
+  ['A drawing', 'A buyer is handed lines and asked to imagine the rest. Most people cannot read a plan, and few will say so.'],
+  ['A rendering', 'One flattering angle, one perfect afternoon. It is beautiful, and it answers only the question it was made for.'],
+  ['A place', 'The same model, now running. The sun moves, the street wakes up, and the viewer decides where to stand.'],
+];
+---
+<section id="experience" class="sec intro" data-ground="light">
+  <div class="grid"><h2 data-lines>{tr('Not Just a Visualization. A New Dimension of Experience.')}</h2>
+    <p>{tr('Traditional presentations stop at the picture. We keep the building open: a developer can turn it, enter it and change the weather outside its windows, and a buyer can find the one apartment that is theirs, before the ground is broken.')}</p></div>
+</section>
+<section class="turn" data-ground="light" data-over="light" aria-label={tr('From drawing to place')}>
+  <div class="stick">
+    <div class="view"><Img name="c_ink" alt={tr('Line drawing of the tower and city')} /><Img name="c_morning" alt={tr('Rendering of the same view in the morning')} class="a" /><Img name="c_golden" alt={tr('The same view in golden-hour light')} class="b" /><Img name="c_sunset" alt={tr('The same view at sunset with lights coming on')} class="c" /><div class="box" aria-hidden="true"></div><i class="edge"></i><p class="tag ui" data-ground="dark" hidden><span>{tr('Live model')}</span><span class="num" data-t></span></p></div>
+    <div class="rail" aria-hidden="true"><i></i></div>
+    <ol class="steps grid">{steps.map(([t, d], i) => <li data-i={i}><h3><button type="button">{tr(t)}</button></h3><p>{tr(d)}</p></li>)}</ol>
+  </div>
+</section>
+<section class="sec pair" data-ground="light">
+  <div class="grid">
+    <figure class="one"><div class="frame drift"><Img name="a_pool" alt={tr('Infinity pool at Azure Living running into the sea horizon')} sizes="(max-width: 760px) 100vw, 62vw" /></div><figcaption>{tr('Azure Living, standing at the shared pool')}</figcaption></figure>
+    <div class="say"><h3>{tr('Whole developments, not single views')}</h3><p class="soft">{tr('Walk from the lane to the lake, from the lobby to the forty-first floor, from the hallway to the bath. Every view belongs to the same model, so nothing contradicts anything else.')}</p></div>
+    <figure class="two"><div class="frame drift"><Img name="v_lake" alt={tr('Lake and pavilion at Verde Estates in golden light')} sizes="(max-width: 760px) 100vw, 40vw" pos="30% 50%" /></div><figcaption>{tr('Verde Estates, a few steps later at the lake')}</figcaption></figure>
+  </div>
+</section>
+<script>
+  import { scrub, span, smooth, calm, scrollTo } from '../scripts/motion.js';
+  import { quality } from '../stage/quality.js';
+  const s = document.querySelector<HTMLElement>('.turn')!, v = s.querySelector<HTMLElement>('.view')!, li = [...s.querySelectorAll<HTMLElement>('.steps li')];
+  const [a, b, c] = ['.a', '.b', '.c'].map((q) => v.querySelector<HTMLElement>(q)!), edge = v.querySelector<HTMLElement>('.edge')!, rail = s.querySelector<HTMLElement>('.rail i')!;
+  const rtl = document.dir === 'rtl', STOPS = [0.02, 0.5, 0.97];
+  // The third stop is the real thing: the model from the explorer further down, borrowed and stood where the picture was taken from.
+  const box = v.querySelector<HTMLElement>('.box')!, tag = v.querySelector<HTMLElement>('.tag')!, clock = tag.querySelector<HTMLElement>('[data-t]')!, root = document.querySelector<any>('#explore [data-stage]'); let stage: any = null, hour = -1;
+  const time = (h: number) => { const m = Math.round(h * 12) * 5; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const borrow = () => { stage = root.stage; if (!stage?.ready || stage.state.inside) return false; if (stage.canvas.parentElement !== box) { root.lent = true; stage.state.split != null && root.querySelector('[data-dn]').click(); stage.tw?.clear(); stage.select?.(null); stage.host(box); stage.match({ ...stage.cfg.match, y: 0.22 }); hour = -1; } return true; };
+  const giveBack = () => { if (!root?.lent) return; root.lent = false; const t = root.stage; box.style.opacity = '0'; tag.hidden = true; if (!t || t.canvas.parentElement !== box) return; t.host(root.querySelector('.scene')); t.match(null); t.setHour(+root.querySelector('[data-hour]').value); };
+  if (root && !calm && matchMedia('(min-width: 901px) and (pointer: fine)').matches) {
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (quality.start().tier !== 'low') { root.lent = true; root.begin(); } }, { rootMargin: '40% 0px' }).observe(s);
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) giveBack(); }).observe(s);
+  }
+  li.forEach((e, i) => e.querySelector('button')!.addEventListener('click', () => { if (!calm) scrollTo(s.offsetTop + (s.offsetHeight - innerHeight) * STOPS[i]); }));
+  if (calm) s.classList.add('flat'); else scrub(s, (p: number) => {
+    const w = smooth(span(p, 0.1, 0.4)) * 100; a.style.clipPath = rtl ? `inset(0 0 0 ${100 - w}%)` : `inset(0 ${100 - w}% 0 0)`; edge.style.insetInlineStart = w + '%'; edge.style.opacity = w > 0.2 && w < 99.8 ? '1' : '0'; rail.style.transform = `scaleX(${p})`;
+    const live = p > 0.5 && p < 1 && root?.lent && borrow() || (p === 1 && stage?.canvas.parentElement === box);
+    if (live) { const k = smooth(span(p, 0.56, 0.66)), h = Math.round((16.6 + 3.1 * span(p, 0.68, 0.97)) * 20) / 20; box.style.opacity = String(k); tag.hidden = k < 0.5; b.style.opacity = c.style.opacity = '0'; if (h !== hour) { hour = h; stage.setHour(h); clock.textContent = time(h); } }
+    else { box.style.opacity = '0'; tag.hidden = true; b.style.opacity = String(smooth(span(p, 0.58, 0.76))); c.style.opacity = String(smooth(span(p, 0.76, 0.95))); }
+    const i = p < 0.25 ? 0 : p < 0.58 ? 1 : 2; li.forEach((e, n) => { e.classList.toggle('on', n === i); e.querySelector('button')!.setAttribute('aria-current', String(n === i)); });
+  });
+</script>
+<style>
+  .intro { padding-bottom: clamp(3rem, 6vw, 6rem); } .intro h2 { grid-column: 1 / span 8; } .intro p { grid-column: 8 / span 5; margin-top: clamp(2.5rem, 6vw, 6rem); }
+  .turn { height: 340vh; } .stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; } .view { position: relative; overflow: hidden; } .view :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; background: none; } .view :global(.a) { clip-path: inset(0 100% 0 0); } .view :global(.b), .view :global(.c) { opacity: 0; } .edge { position: absolute; inset-block: 0; inset-inline-start: 0; width: 1px; background: var(--charcoal); opacity: 0; }
+  .box { position: absolute; inset: 0; opacity: 0; pointer-events: none; } .box :global(canvas) { width: 100%; height: 100%; display: block; opacity: 1; } .tag { position: absolute; inset-inline-end: var(--gut); bottom: 1.4rem; display: flex; gap: 1.1rem; padding: 0.6rem 1rem; color: var(--limestone); background: color-mix(in srgb, var(--charcoal) 74%, transparent) !important; backdrop-filter: blur(18px); }
+  .rail { height: 1px; background: var(--line); margin-inline: var(--gut); } .rail i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: var(--start); } .turn:global(.flat) .rail { display: none; }
+  h3 button { font: inherit; letter-spacing: inherit; line-height: inherit; text-align: start; min-height: 2.75rem; } .turn:global(.flat) h3 button { pointer-events: none; }
+  .steps { padding-block: clamp(1.2rem, 2.4vw, 2.2rem) clamp(1.6rem, 3vw, 2.8rem); } .steps li { grid-column: span 4; opacity: 0.72; transition: opacity 0.6s; } .steps li.on { opacity: 1; } .steps p { font-size: 1.02rem; margin-top: 0.5rem; max-width: 40ch; line-height: 1.5; }
+  .turn:global(.flat) { height: auto; } .turn:global(.flat) .stick { position: static; } .turn:global(.flat) .steps li { opacity: 1; } .turn:global(.flat) .view :global(.a) { clip-path: inset(0 0 0 50%); }
+  .pair .grid { row-gap: clamp(2.5rem, 5vw, 5rem); } .one { grid-column: 1 / span 8; } .one .frame { aspect-ratio: 16 / 10; } .say { grid-column: 9 / -1; align-self: end; padding-bottom: 2.2rem; } .say p { margin-top: 1rem; } .two { grid-column: 7 / span 6; margin-inline-end: calc(-1 * var(--gut)); } .two .frame { aspect-ratio: 5 / 3; }
+  @media (max-width: 760px) { .intro h2, .intro p { grid-column: 1 / -1; } .turn { height: 300vh; } .steps { display: grid; } .steps li { grid-area: 1 / 1 / auto / -1; opacity: 0; } .turn:global(.flat) .steps li { grid-area: auto / 1 / auto / -1; } .one, .two, .say { grid-column: 1 / -1; } .one, .two { margin-inline: calc(-1 * var(--gut)); } .one figcaption, .two figcaption { padding-inline: var(--gut); } .one .frame, .two .frame { aspect-ratio: 4 / 5; } .say { padding: 0; } }
+</style>

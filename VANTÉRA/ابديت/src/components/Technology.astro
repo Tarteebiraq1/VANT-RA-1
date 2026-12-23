@@ -1,0 +1,26 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+const { ar, tr, to } = use(Astro.url);
+const notes = [ // left/right, top %, title, text
+  ['l', 4, 'Real-time 3D environments', 'Sky, streets and rooms are drawn as you look at them, at the speed your screen allows.'],
+  ['r', 13, 'Interactive building models', 'Each floor and residence is an object with an address, not a patch of pixels.'],
+  ['l', 30, 'Environmental simulation', 'One sun, one sky and one rain cloud drive every surface, inside and out.'],
+  ['r', 41, 'Spatial exploration', 'Move from four hundred metres above the city to a chair by the window without a cut.'],
+  ['l', 57, 'Architectural visualization', 'Stills are path-traced from the same model, so print and screen agree.'],
+  ['r', 68, 'Browser-based exploration', 'No installation. Models are compressed to under three megabytes and adjust to the device.'],
+  ['l', 82, 'Digital architectural experiences', 'Plans, cutaways and tours stay linked. Change the design once and all of them follow.'],
+];
+---
+<section id="technology" class="sec" data-ground="light">
+  <div class="grid"><h2 data-lines>{tr('One model, cut open.')}</h2><p>{tr('Everything on this site was produced from six digital buildings. This drawing is one of them, sliced through its core. The notes say what the model carries.')}</p></div>
+  <div class="draw wrap"><Img name="g_section" alt={tr('Cutaway section through the full height of The Grand Residence')} sizes="(max-width: 900px) 100vw, 60vw" />
+    <ul>{notes.map(([s, t, h, d]) => <li class={s as string} style={`--t:${t}%`}><i></i><h3>{tr(h as string)}</h3><p>{tr(d as string)}</p></li>)}</ul>
+    <ol class="lev ui num" aria-label={tr('Levels')}>{[['+237.6', 13.2], ['+191.4', 30], ['+133.8', 51], ['+72.6', 73.2], ['±0.0', 92.6]].map(([l, t]) => <li style={`top:${t}%`}>{l}</li>)}</ol></div>
+</section>
+<style>
+  h2 { grid-column: 1 / span 7; } .grid p { grid-column: 8 / -1; align-self: end; } .draw { position: relative; margin-top: clamp(3rem, 6vw, 6rem); } .draw > :global(img) { width: min(56vw, 60rem); margin-inline: auto; background: none; } ul li { position: absolute; top: var(--t); width: min(20rem, 25vw); } .l { left: var(--gut); } .r { right: var(--gut); } h3 { font-size: 1.3rem; font-weight: 400; letter-spacing: 0; } ul p { font-size: 1.02rem; line-height: 1.5; margin-top: 0.45rem; color: var(--soft); }
+  i { position: absolute; top: 0.75rem; height: 1px; background: var(--ink); width: calc(50vw - var(--gut) - min(20rem, 25vw) - 0.8rem - min(56vw, 60rem) * 0.092); } .l i { left: calc(100% + 0.8rem); } .r i { right: calc(100% + 0.8rem); } i::after { content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); top: -3px; } .l i::after { right: 0; } .r i::after { left: 0; }
+  .lev { display: none; }
+  @media (max-width: 900px) { h2, .grid p { grid-column: 1 / -1; } .grid p { margin-top: 1.4rem; } .draw > :global(img) { width: 100%; } ul { margin-top: 1.5rem; } ul li { position: static; width: auto; padding-block: 1.3rem; border-top: 1px solid var(--line); } i { display: none; } }
+</style>

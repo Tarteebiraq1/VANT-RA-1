@@ -1,0 +1,33 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+import ResidencePlan from './ResidencePlan.astro';
+import { rooms } from '../data/residence';
+const { ar, tr, to } = use(Astro.url);
+---
+<section id="inside" class="sec" data-ground="light">
+  <div class="grid head"><h2 data-lines>{tr('Step Inside Before It Exists.')}</h2><p>{tr('No one has poured this concrete. The apartment can still be walked, measured and judged by the light in the kitchen at eight in the morning. Choose a room on the plan.')}</p></div>
+  <div class="grid tour" data-tour>
+    <div class="pic frame">{rooms.map((r, i) => <Img name={r.img} alt={tr(r.alt)} data-pic={r.id} class={i ? '' : 'on'} sizes="(max-width: 900px) 100vw, 66vw" />)}</div>
+    <div class="side"><ResidencePlan />
+      <ul>{rooms.map((r, i) => <li><button data-pick={r.id} aria-pressed={String(!i)}><span>{tr(r.name)}</span><span class="num">{tr(r.size)}</span><span class="num">{tr(r.area)}</span></button></li>)}</ul>
+      <p class="note" aria-live="polite">{tr(rooms[0].note)}</p></div>
+  </div>
+  <div class="grid more">
+    <figure class="a"><div class="frame drift"><Img name="s_sofa" alt={tr('Seating group: marble table, curved armchair, travertine wall')} sizes="(max-width: 760px) 100vw, 40vw" /></div><figcaption>{tr('Boucle, marble and travertine at arm’s length')}</figcaption></figure>
+    <figure class="b"><div class="frame drift"><Img name="s_night" alt={tr('The living room at night with the city lit beyond the glass')} sizes="(max-width: 760px) 100vw, 58vw" /></div><figcaption>{tr('The same room after dark, with the panorama it was planned around')}</figcaption></figure>
+    <figure class="c"><Img name="s_top" alt={tr('The furnished residence from directly above')} sizes="(max-width: 760px) 100vw, 66vw" /><figcaption>{tr('The plan above and this picture come from one model, so they can never disagree')}</figcaption></figure>
+  </div>
+</section>
+<script define:vars={{ notes: Object.fromEntries(rooms.map((r) => [r.id, tr(r.note)])) }}>
+  const t = document.querySelector('[data-tour]'), all = (q) => [...t.querySelectorAll(q)], note = t.querySelector('.note');
+  const pick = (id) => { all('[data-pic]').forEach((e) => e.classList.toggle('on', e.dataset.pic === id)); all('[data-pick]').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.pick === id))); all('.rp [data-room]').forEach((e) => e.classList.toggle('on', e.dataset.room === id)); note.textContent = notes[id]; };
+  all('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick))); all('.rp [data-room]').forEach((p) => p.addEventListener('click', () => pick(p.dataset.room))); pick('living');
+</script>
+<style>
+  .head { padding-bottom: clamp(3rem, 6vw, 6rem); } .head h2 { grid-column: 1 / span 7; } .head p { grid-column: 8 / span 5; align-self: end; }
+  .tour { padding-inline-start: 0; align-items: stretch; } .pic { grid-column: 1 / span 8; min-height: min(44rem, 56vw); } .pic :global(img) { position: absolute; inset: 0; opacity: 0; transform: scale(1.03); transition: opacity 1s var(--inout), transform 2s var(--out); } .pic :global(img.on) { opacity: 1; transform: none; }
+  .side { grid-column: 9 / -1; display: flex; flex-direction: column; } .side :global(.rp [data-room]) { cursor: pointer; } ul { margin-top: 1.4rem; border-top: 1px solid var(--line); } li { border-bottom: 1px solid var(--line); } li button { display: grid; grid-template-columns: 1fr auto 4.2em; gap: 1rem; width: 100%; min-height: 2.9rem; align-items: center; text-align: start; font-size: 1.05rem; color: var(--soft); transition: color 0.3s, padding 0.5s var(--out); } li button span:last-child { text-align: end; } li button[aria-pressed='true'] { color: var(--ink); padding-inline-start: 0.8rem; background: color-mix(in srgb, var(--champagne) 26%, transparent); padding-inline-end: 0.8rem; } @media (hover: hover) { li button:hover { color: var(--ink); } } .note { margin-top: 1.2rem; font-size: 1.05rem; min-height: 5em; }
+  .more { padding-top: clamp(4rem, 9vw, 9rem); row-gap: clamp(3rem, 6vw, 6rem); align-items: end; } .a { grid-column: 1 / span 4; } .a .frame { aspect-ratio: 4 / 5; } .b { grid-column: 5 / -1; margin-inline-end: calc(-1 * var(--gut)); } .b .frame { aspect-ratio: 16 / 9.6; } .c { grid-column: 3 / span 8; } .c :global(img) { background: none; }
+  @media (max-width: 900px) { .head h2, .head p { grid-column: 1 / -1; } .head p { margin-top: 1.4rem; } .tour { padding-inline: 0; } .pic { grid-column: 1 / -1; min-height: 0; aspect-ratio: 5 / 4; } .side { grid-column: 1 / -1; padding: 1.6rem var(--gut) 0; } .side :global(.rp) { order: 1; margin-top: 1.4rem; } ul { margin-top: 0; } .note { min-height: 4.6em; } .a, .b, .c { grid-column: 1 / -1; } .a .frame { aspect-ratio: 1; } .b { margin-inline: calc(-1 * var(--gut)); } .b figcaption { padding-inline: var(--gut); } }
+</style>

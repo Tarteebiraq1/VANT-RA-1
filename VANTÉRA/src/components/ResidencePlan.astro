@@ -1,0 +1,18 @@
+---
+import { use } from '../i18n';
+import { walls, glass, piers, rooms, furniture, D } from '../data/residence';
+const { ar, tr, to } = use(Astro.url);
+const { live = false, labels = true, dims = false } = Astro.props; const y = (v: number) => D - v;
+---
+<svg class="rp" viewBox="-1.8 -1 27 15.4" role={live ? 'group' : 'img'} aria-label={tr('Residence plan')}>
+  <g class="fl">{rooms.map((r) => <polygon data-room={r.id} points={r.poly.map(([a, b]) => `${a},${y(b)}`).join(' ')} />)}<rect x="-.6" y={y(3)} width="3.6" height="3.6" /></g>
+  <g class="fu">{furniture.map(([a, b, w, h, r = 0]) => <rect x={a} y={y(b + h)} width={w} height={h} rx={r} />)}</g>
+  <g class="wa">{walls.map(([a, b, c, d]) => <rect x={a} y={y(d)} width={b - a} height={d - c} />)}{piers.map((x) => <rect x={x - 0.35} y={y(-0.05)} width=".7" height=".95" />)}</g>
+  <g class="gl">{glass.map(([a, b, c, d]) => <line x1={a} y1={y(b)} x2={c} y2={y(d)} />)}</g>
+  {labels && <g class="tx">{rooms.map((r) => <text x={r.at[0]} y={y(r.at[1])}>{tr(r.name)}</text>)}<text x="1.2" y={y(1.2)}>{tr('Loggia')}</text><text x="3.2" y={y(9.6)}>{tr('Study')}</text></g>}
+  {dims && <g class="di"><path d={`M0 ${y(-1.7)}H23.2M0 ${y(-1.4)}v.6M23.2 ${y(-1.4)}v.6`} /><text x="11.6" y={y(-2.2)}>{tr('23.2 m')}</text><path d={`M24.3 ${y(0)}V${y(12)}M24 ${y(0)}h.6M24 ${y(12)}h.6`} /><text transform={`translate(25 ${y(6)}) rotate(-90)`}>{tr('12.0 m')}</text></g>}
+  {live && <g class="me" data-me><path d="M0 0 -2.1 -3.4A4 4 0 0 1 2.1 -3.4Z" /><circle r=".34" /></g>}
+</svg>
+<style is:global>
+  .rp { width: 100%; height: auto; overflow: visible; } .rp .fl polygon, .rp .fl rect { fill: color-mix(in srgb, var(--ink) 5%, transparent); transition: fill 0.4s; } .rp .fl .on { fill: color-mix(in srgb, var(--champagne) 62%, transparent); } .rp .fu rect { fill: none; stroke: color-mix(in srgb, var(--ink) 42%, transparent); stroke-width: 0.035; } .rp .wa rect { fill: var(--ink); } .rp .gl line { stroke: var(--ink); stroke-width: 0.07; } .rp text { font: 400 0.62px var(--sans); fill: var(--ink); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 0.2px; } .rp .di path { fill: none; stroke: var(--soft); stroke-width: 0.03; } .rp .di text { fill: var(--soft); } .rp .me path { fill: var(--champagne); opacity: 0.5; } .rp .me circle { fill: var(--ink); stroke: var(--bg); stroke-width: 0.12; }
+</style>

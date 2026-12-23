@@ -1,0 +1,58 @@
+---
+import { use } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { site } from '../../data/site';
+import { langs } from '../../i18n';
+export const getStaticPaths = langs;
+const { tr } = use(Astro.url), say = Object.fromEntries(['Sending…', 'SEND THE BRIEF', 'Your brief has arrived', 'We received it and will answer at the address you gave.', 'The brief could not be sent', 'Check your connection and try again, or send the text below from your email app. Nothing you wrote is lost.', 'Name', 'Phone', 'Company', 'Email', 'Location', 'Development', 'Stage', 'Experience', 'Project brief for VANTÉRA', 'COPIED', 'SELECTED, PRESS CTRL+C', 'COPY THE TEXT'].map((s) => [s, tr(s)]));
+const kinds = ['Residential tower', 'Waterfront', 'Compound or villas', 'Interiors', 'Mixed use'], stages = ['Early concept', 'Design in progress', 'Drawings complete', 'Under construction'];
+---
+<Base title={tr('Create your experience | VANTÉRA')} description={tr('Tell VANTÉRA about your development and prepare a project brief for an interactive architectural experience.')} image="contact" ground="light" split>
+  <section class="page" data-ground="light">
+    <div class="pic"><Img name="g_plaza" alt={tr('Entrance of The Grand Residence at dusk across the reflecting pool')} eager sizes="(max-width: 900px) 100vw, 42vw" /></div>
+    <div class="form"><h1 data-lines>{tr('Create your experience')}</h1><p>{tr('Tell us about the development. A site plan and an idea are enough to begin.')}</p>
+      <form id="brief" novalidate data-to={site.email} data-endpoint={site.endpoint} data-say={JSON.stringify(say)}>
+        <div class="f"><label for="name">{tr('Your name')}</label><input id="name" name="name" autocomplete="name" maxlength="90" required /><p class="err ui" id="name-e" hidden>{tr('Enter your name so we know who to reply to.')}</p></div>
+        <div class="f"><label for="company">{tr('Company')}</label><input id="company" name="company" autocomplete="organization" maxlength="120" /></div>
+        <div class="f"><label for="email">{tr('Email')}</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" dir="ltr" required /><p class="err ui" id="email-e" hidden>{tr('Enter a complete email address, for example name@company.com.')}</p></div>
+        <div class="f"><label for="phone">{tr('Phone or WhatsApp, optional')}</label><input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="24" /><p class="err ui" id="phone-e" hidden>{tr('Use digits only, with the country code if you are abroad, for example +964 770 000 0000.')}</p></div>
+        <div class="f wide"><label for="place">{tr('Location of the development')}</label><input id="place" name="place" maxlength="160" /></div>
+        <fieldset><legend>{tr('Type of development')}</legend><div class="chips">{kinds.map((k, i) => <label><input type="radio" name="kind" value={tr(k)} checked={!i} /><span>{tr(k)}</span></label>)}</div></fieldset>
+        <fieldset><legend>{tr('Stage')}</legend><div class="chips">{stages.map((k, i) => <label><input type="radio" name="stage" value={tr(k)} checked={!i} /><span>{tr(k)}</span></label>)}</div></fieldset>
+        <div class="f wide"><label for="note">{tr('What should people be able to experience?')}</label><textarea id="note" name="note" rows="4" maxlength="3000"></textarea></div>
+        <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+        <div class="go"><button class="cta solid" data-go>{tr(site.endpoint ? 'SEND THE BRIEF' : 'PREPARE THE BRIEF')}</button><p class="ui soft" role="status" data-status></p></div>
+      </form>
+      <div id="ready" hidden tabindex="-1"><h2 data-h>{tr('Your brief is ready')}</h2><p data-p>{tr(site.email ? 'Send it from your email app, or copy it.' : 'Nothing has been sent yet. Open it in your email app and add your VANTÉRA contact, or copy the text.')}</p><pre class="ui"></pre><div class="acts"><a class="cta solid" id="mail">{tr('OPEN IN EMAIL')}</a><button class="cta" id="copy">{tr('COPY THE TEXT')}</button><button class="link" id="edit">{tr('Change something')}</button></div></div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { rules, send } from '../../scripts/send.js';
+  const f = document.getElementById('brief') as any, done = document.getElementById('ready')!, pre = done.querySelector('pre')!, say = JSON.parse(f.dataset.say), go = f.querySelector('[data-go]'), status = f.querySelector('[data-status]'), $ = (id: string) => document.getElementById(id)!;
+  const field = (n: string) => f.elements.namedItem(n), check = (n: string) => { const i = field(n), e = $(n + '-e'), good = (rules as any)[n](i.value); e.hidden = good; i.setAttribute('aria-invalid', String(!good)); good ? i.removeAttribute('aria-describedby') : i.setAttribute('aria-describedby', e.id); return good; };
+  for (const n in rules) { field(n).addEventListener('input', () => { if (field(n).getAttribute('aria-invalid') === 'true') check(n); }); field(n).addEventListener('blur', () => { if (field(n).value.trim()) check(n); }); }
+  // what has been typed survives a reload or a wrong turn, in this tab only
+  const KEY = 'vantera-brief', read = () => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()])); try { const d = JSON.parse(sessionStorage.getItem(KEY) || '{}'); for (const k in d) { const e = field(k); if (e && k !== 'website') e.value = d[k]; } } catch {}
+  f.addEventListener('input', () => { try { sessionStorage.setItem(KEY, JSON.stringify(read())); } catch {} });
+  const show = (title?: string, text?: string, sent = false) => { if (title) done.querySelector('[data-h]')!.textContent = title; if (text) done.querySelector('[data-p]')!.textContent = text; $('mail').hidden = $('edit').hidden = sent; f.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' }); };
+  f.addEventListener('submit', async (ev: Event) => {
+    ev.preventDefault(); const bad = Object.keys(rules).filter((n) => !check(n)); if (bad.length) return field(bad[0]).focus(); const d = read() as any;
+    pre.textContent = [['Name', d.name], ['Company', d.company], ['Email', d.email], ['Phone', d.phone], ['Location', d.place], ['Development', d.kind], ['Stage', d.stage], ['Experience', d.note]].filter((r) => r[1]).map(([k, v]) => `${say[k]}: ${v}`).join('\n');
+    ($('mail') as HTMLAnchorElement).href = `mailto:${f.dataset.to}?subject=${encodeURIComponent(say['Project brief for VANTÉRA'] + (d.company ? ', ' + d.company : ''))}&body=${encodeURIComponent(pre.textContent!)}`;
+    const endpoint = f.dataset.endpoint; if (!endpoint) return show(); go.disabled = true; status.textContent = say['Sending…'];
+    try { await send({ ...d, lang: document.documentElement.lang }, { endpoint }); try { sessionStorage.removeItem(KEY); } catch {} show(say['Your brief has arrived'], say['We received it and will answer at the address you gave.'], true); }
+    catch (e) { console.warn(e); show(say['The brief could not be sent'], say['Check your connection and try again, or send the text below from your email app. Nothing you wrote is lost.']); }
+    go.disabled = false; status.textContent = '';
+  });
+  $('edit').addEventListener('click', () => { done.hidden = true; f.hidden = false; field('name').focus(); });
+  const copy = $('copy'); copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(pre.textContent!); copy.textContent = say.COPIED; } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection()!; s.removeAllRanges(); s.addRange(r); copy.textContent = say['SELECTED, PRESS CTRL+C']; } setTimeout(() => { copy.textContent = say['COPY THE TEXT']; }, 2600); });
+</script>
+<style>
+  .page { display: grid; grid-template-columns: 5fr 7fr; } .pic { position: sticky; top: 0; height: 100svh; } .pic :global(img) { height: 100%; object-fit: cover; object-position: 50% 70%; } .form { padding-block: clamp(7rem, 14vh, 10rem) var(--sec); padding-inline: clamp(2rem, 7vw, 8rem) var(--gut); } h1 { font-size: var(--d2); line-height: 1.04; } .form > p { margin-top: 1.3rem; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem var(--gap); margin-top: clamp(2.5rem, 5vw, 4.5rem); max-width: 46rem; } .wide, fieldset, form .go { grid-column: 1 / -1; } .go { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; } .go .cta:disabled { opacity: 0.6; cursor: progress; } .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } :global([dir='rtl']) :is(#email, #phone) { text-align: right; } .f label, legend { color: var(--soft); } .f input, textarea { width: 100%; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); padding: 0.55rem 0; font: 400 1.2rem / 1.4 var(--sans); border-radius: 0; transition: border-color 0.3s; } .f input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); } [aria-invalid='true'] { border-color: #9a3324 !important; } .err { color: #8a2c1e; padding-top: 0.5rem; }
+  fieldset { border: 0; margin: 0; padding: 0; } .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; } .chips label { position: relative; cursor: pointer; } .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .chips span { display: block; padding: 0.75rem 1.1rem; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); font-size: 1rem; transition: background-color 0.3s, color 0.3s; } .chips input:checked + span { background: var(--ink); color: var(--bg); } .chips input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #ready { margin-top: 3rem; outline: none; max-width: 46rem; } #ready h2 { font-size: var(--d3); } #ready > p { margin-top: 0.8rem; } pre { white-space: pre-wrap; overflow-wrap: anywhere; border-block: 1px solid var(--line); padding: 1.4rem 0; margin: 1.6rem 0; font-size: 1.05rem; line-height: 1.7; } .acts { display: flex; flex-wrap: wrap; gap: 0.9rem 1rem; align-items: center; }
+  @media (max-width: 900px) { .page { display: block; } .pic { position: static; height: 46svh; } .form { padding: 3rem var(--gut) var(--sec); } form { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,30 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+import { projects } from '../data/projects';
+const { ar, tr, to } = use(Astro.url);
+---
+<section id="projects" class="folio" data-ground="dark">
+  <div class="grid head"><h2 data-lines>{tr('We don’t just present buildings. We create digital experiences that bring architecture to life.')}</h2>
+    <p class="soft">{tr('Six concept studies, designed and produced by VANTÉRA to show what we can make for a developer. None of them is a commissioned or constructed project.')}</p></div>
+  <ol class="set">{projects.map((p, i) => (
+    <li class={`p p${i + 1}`}><a href={to(`/projects/${p.slug}.html`)} data-cursor={tr('Open project')}>
+      <div class="frame"><Img name={p.card.img} alt={tr(p.card.alt)} sizes={[0, 3].includes(i) ? '100vw' : '(max-width: 760px) 100vw, 60vw'} pos={p.card.pos} /><Img name={p.card.swap} alt="" class="swap" sizes={[0, 3].includes(i) ? '100vw' : '(max-width: 760px) 100vw, 60vw'} pos={p.card.pos} /></div>
+      <div class="cap"><span class="no num">{p.no}</span><h3 lang="en">{p.name}</h3><p class="ui">{tr(p.kind)}</p></div>
+    </a></li>))}</ol>
+</section>
+<script>
+  // touch screens have no hover: let the light change once a picture sits in the middle of the screen
+  if (!matchMedia('(hover: hover)').matches) { const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('lit', e.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' }); document.querySelectorAll('.folio .p').forEach((e) => io.observe(e)); }
+</script>
+<style>
+  .folio { padding-top: var(--sec); padding-bottom: var(--sec); } .head { padding-bottom: clamp(3.5rem, 8vw, 8rem); } .head h2 { grid-column: 1 / span 10; } .head p { grid-column: 8 / span 5; margin-top: clamp(2rem, 4vw, 4rem); }
+  .set { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(5rem, 11vw, 11rem); } .p a { display: block; text-decoration: none; position: relative; } .frame :global(.swap) { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s var(--inout); } .frame :global(img) { transition: transform 2.4s var(--out), opacity 1.4s var(--inout); }
+  @media (hover: hover) { .p a:hover :global(.swap), .p a:focus-visible :global(.swap) { opacity: 1; } .p a:hover .frame :global(img) { transform: scale(1.025); } } .p:global(.lit) :global(.swap) { opacity: 1; }
+  .cap { display: grid; grid-template-columns: auto 1fr; column-gap: clamp(1rem, 2vw, 2.2rem); align-items: baseline; padding-top: 1.4rem; } .cap h3 { font-size: var(--d2); letter-spacing: -0.022em; } .no { font: 300 var(--d3) / 1 var(--sans); color: var(--champagne); } .cap p { grid-column: 2; color: var(--soft); margin-top: 0.5rem; }
+  .p1, .p4 { grid-column: 1 / -1; } .p1 .frame, .p4 .frame { height: min(100svh, 62vw); } .p1 .cap, .p4 .cap { padding-inline: var(--gut); }
+  .p2 { grid-column: 1 / span 8; } .p2 .frame { aspect-ratio: 16 / 10; } .p2 .cap { padding-inline-start: var(--gut); }
+  .p3 { grid-column: 9 / -1; margin-inline-end: var(--gut); margin-top: 17vw; } .p3 .frame { aspect-ratio: 3 / 4.4; } .p3 h3, .p6 h3 { font-size: var(--d3); }
+  .p5 { grid-column: 6 / -1; } .p5 .frame { aspect-ratio: 16 / 9.4; } .p5 .cap { padding-inline-end: var(--gut); } .p6 { grid-column: 1 / span 5; margin-inline-start: var(--gut); margin-top: -19vw; } .p6 .frame { aspect-ratio: 3 / 4.2; }
+  @media (max-width: 760px) { .head h2, .head p { grid-column: 1 / -1; } .set { row-gap: 4.5rem; } .p { grid-column: 1 / -1 !important; margin: 0 !important; } .p .frame { height: auto !important; aspect-ratio: 4 / 5 !important; } .p2 .frame, .p5 .frame { aspect-ratio: 1 !important; } .p3, .p6 { padding-inline: var(--gut) 0; } .p4 .frame { aspect-ratio: 1 !important; } .p .cap { padding-inline: var(--gut); } .p3 .cap, .p6 .cap { padding-inline: 0 var(--gut); } .p h3 { font-size: 2rem !important; } }
+</style>

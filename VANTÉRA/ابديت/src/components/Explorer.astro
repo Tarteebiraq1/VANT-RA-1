@@ -1,0 +1,14 @@
+---
+import { use } from '../i18n';
+import StageView from './StageView.astro';
+const { ar, tr, to } = use(Astro.url);
+---
+<section id="explore" data-ground="dark">
+  <div class="grid head"><h2 data-lines>{tr('Explore the impossible')}</h2>
+    <p class="soft">{tr('This is not a film. The Grand Residence is running in your browser as a real-time 3D model. Turn it, pick any of its floors, walk into a furnished apartment, then change the hour and the weather while you stand there.')}</p></div>
+  <StageView id="grand" poster="g_aerial" alt={tr('Aerial view of The Grand Residence, shown while the 3D model loads')} tall />
+</section>
+<style>
+  section { padding-top: clamp(2rem, 4vw, 4rem); } .head { padding-bottom: clamp(2.5rem, 5vw, 5rem); align-items: end; } h2 { grid-column: 1 / span 7; } p { grid-column: 8 / -1; }
+  @media (max-width: 760px) { h2, p { grid-column: 1 / -1; } p { margin-top: 1.4rem; } }
+</style>

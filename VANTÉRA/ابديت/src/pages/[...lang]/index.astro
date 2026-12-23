@@ -1,0 +1,13 @@
+---
+import { use } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro'; import Experience from '../../components/Experience.astro'; import Portfolio from '../../components/Portfolio.astro'; import Explorer from '../../components/Explorer.astro'; import Moments from '../../components/Moments.astro'; import Inside from '../../components/Inside.astro'; import Journey from '../../components/Journey.astro'; import Developers from '../../components/Developers.astro'; import Technology from '../../components/Technology.astro'; import Closing from '../../components/Closing.astro';
+import { langs } from '../../i18n';
+export const getStaticPaths = langs;
+const { tr } = use(Astro.url);
+---
+<Base home title={tr('VANTÉRA: immersive architectural experiences for property developers')} description={tr('VANTÉRA turns residential towers and developments into interactive 3D experiences that developers, investors and buyers can explore before construction.')}>
+  <Hero /><Experience /><Portfolio /><Explorer />
+  <section id="moments" data-ground="dark" aria-label={tr('Light and weather')}><Moments home title="Every Moment. Every Perspective." note="Experience how light, atmosphere, and environment transform the way architecture is perceived." /></section>
+  <Inside /><Journey /><Developers /><Technology /><Closing />
+</Base>

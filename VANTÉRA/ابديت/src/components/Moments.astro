@@ -1,0 +1,29 @@
+---
+import { use } from '../i18n';
+import Img from './Img.astro';
+const { ar, tr, to } = use(Astro.url);
+const { shots = [{ img: 'c_morning', label: 'Morning' }, { img: 'c_golden', label: 'Golden hour' }, { img: 'c_sunset', label: 'Sunset' }, { img: 'c_night', label: 'Night' }, { img: 'c_rain', label: 'Rain' }, { img: 'c_cloudy', label: 'Cloud' }], alt = 'The Grand Residence from one fixed viewpoint', title = '', note = '', home = false } = Astro.props;
+const light = (i: string) => /morning|cloudy|day|hero|golden/.test(i);
+---
+<div class:list={['mo', { home }]} data-moments data-ground="dark">
+  <div class="stack">{shots.map((s: any, i: number) => <Img name={s.img} alt={i ? '' : `${tr(alt)}: ${tr(s.label)}`} style={i ? 'opacity:0' : undefined} />)}</div><div class="veil"></div>
+  {title && <div class="grid txt"><h2 data-lines>{tr(title)}</h2><p>{tr(note)}</p></div>}
+  <div class="ctl wrap"><input type="range" min="0" max={shots.length - 1} step="0.01" value="0" aria-label={tr('Light and weather')} aria-valuetext={tr(shots[0].label)} /><ol class="ui">{shots.map((s: any, i: number) => <li><button data-to={i} class:list={{ on: !i }}>{tr(s.label)}</button></li>)}</ol></div>
+</div>
+<script>
+  import { calm } from '../scripts/motion.js';
+  document.querySelectorAll<HTMLElement>('[data-moments]').forEach((root) => {
+    const im = [...root.querySelectorAll<HTMLElement>('.stack img')], r = root.querySelector<HTMLInputElement>('input')!, b = [...root.querySelectorAll<HTMLButtonElement>('[data-to]')]; let raf = 0;
+    const set = (v: number) => { im.forEach((e, i) => { e.style.opacity = String(i === 0 ? 1 : Math.min(1, Math.max(0, v - i + 1))); }); const n = Math.round(v); b.forEach((x, i) => x.classList.toggle('on', i === n)); r.setAttribute('aria-valuetext', b[n].textContent!); };
+    const to = (t: number, ms = 1500) => { cancelAnimationFrame(raf); const a = +r.value, t0 = performance.now(); if (calm) { r.value = String(t); return set(t); } const step = (n: number) => { const k = Math.min(1, (n - t0) / ms), e = k * k * (3 - 2 * k); r.value = String(a + (t - a) * e); set(+r.value); if (k < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
+    r.addEventListener('input', () => { cancelAnimationFrame(raf); set(+r.value); }); r.addEventListener('change', () => to(Math.round(+r.value), 500)); b.forEach((x, i) => x.addEventListener('click', () => to(i)));
+    r.addEventListener('keydown', (e) => { const d = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as any)[e.key]; if (d) { e.preventDefault(); to(Math.min(im.length - 1, Math.max(0, Math.round(+r.value) + (document.dir === 'rtl' && e.key.match(/Left|Right/) ? -d : d))), 700); } });
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); im.forEach((x: any) => { x.loading = 'eager'; }); if (!calm && +r.value === 0) setTimeout(() => { if (+r.value === 0) to(1, 2600); }, 900); } }, { threshold: 0.6 }).observe(root);
+  });
+</script>
+<style>
+  .mo { position: relative; overflow: hidden; color: var(--limestone); height: min(100svh, 62vw); min-height: 34rem; } .home { height: 100svh; min-height: 40rem; } .stack, .stack :global(img), .veil { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .stack :global(img) { object-position: 50% 45%; }
+  .veil { background: linear-gradient(0deg, rgb(18 19 19 / 0.78), rgb(18 19 19 / 0.38) 24%, transparent 46%); pointer-events: none; } .home .veil { background: linear-gradient(0deg, rgb(18 19 19 / 0.8), rgb(18 19 19 / 0.38) 24%, transparent 44%), linear-gradient(180deg, rgb(18 19 19 / 0.62), transparent 52%); }
+  .txt { position: absolute; inset: clamp(6rem, 13vh, 9rem) 0 auto; } h2 { grid-column: 1 / span 6; } .txt p { grid-column: 9 / -1; } .ctl { position: absolute; inset: auto 0 1.6rem; } ol { display: flex; justify-content: space-between; } li { flex: 0 0 auto; } li button { min-height: 2.75rem; opacity: 0.66; transition: opacity 0.4s; } li button.on { opacity: 1; } input { --ink: var(--limestone); --bg: var(--charcoal); }
+  @media (max-width: 760px) { .mo, .home { height: 88svh; min-height: 32rem; } h2, .txt p { grid-column: 1 / -1; } .txt p { margin-top: 1rem; } ol { flex-wrap: wrap; justify-content: flex-start; gap: 0 1.3rem; } .stack :global(img) { object-position: 52% 50%; } }
+</style>
